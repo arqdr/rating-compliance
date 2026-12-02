@@ -29,7 +29,8 @@ public final class Assessment {
                           Map<Descriptor, Level> content, Boolean chat, Boolean purchases) {
         public Request validated() {
             if (content == null || content.size() != Descriptor.values().length
-                    || content.containsValue(null) || chat == null || purchases == null) {
+                    || content.values().stream().anyMatch(java.util.Objects::isNull)
+                    || chat == null || purchases == null) {
                 throw new IllegalArgumentException("Укажите все признаки контента, чат и покупки.");
             }
             return new Request(requireText(game, "название игры", 120), requireText(build, "версию сборки", 40),
