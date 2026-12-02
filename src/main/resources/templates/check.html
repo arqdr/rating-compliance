@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новая проверка · Рейтинг игр</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><header><div class="shell masthead"><a class="brand" th:href="@{/}">Рейтинг игр</a><nav aria-label="Основная навигация"><a th:href="@{/check}">Новая проверка</a><a th:href="@{/history}">История</a><a th:href="@{/profiles}">Правила</a></nav></div></header>
+<main class="shell">
+<h1>Новая проверка</h1>
+<nav class="profiles" aria-label="Профили"><a th:each="p : ${profiles}" th:href="@{/check(profile=${p.code})}" th:classappend="${p.code == selected.code} ? 'active'" th:attr="aria-current=${p.code == selected.code} ? 'page'" th:text="${p.name + ' · ' + p.region}"></a></nav>
+<p class="notice" role="alert" th:if="${problem}" th:text="${problem}"></p>
+<form th:action="@{/check}" method="post">
+<input type="hidden" name="profile" th:value="${selected.code}">
+<fieldset><legend>Игровая сборка</legend><div class="grid">
+<label>Название игры<input name="game" maxlength="120" required th:value="${fields['game']}"></label>
+<label>Версия сборки<input name="build" maxlength="40" required th:value="${fields['build']}"></label>
+<label>Целевой рейтинг<select name="target" required><option value="">Выберите категорию</option><option th:each="g : ${selected.grades}" th:value="${g.label}" th:text="${g.label}" th:selected="${g.label == fields['target']}"></option></select></label>
+</div></fieldset>
+<fieldset><legend>Контент и возможности</legend><div class="grid">
+<label th:each="d : ${descriptors}"><span th:text="${d.label()}"></span><select th:name="${d.name()}" required><option value="">Выберите выраженность</option><option th:each="l : ${levels}" th:value="${l.name()}" th:text="${l.label()}" th:selected="${l.name() == fields[d.name()]}"></option></select></label>
+<label>Чат между игроками<select name="chat" required><option value="">Выберите ответ</option><option value="no" th:selected="${fields['chat'] == 'no'}">Нет</option><option value="yes" th:selected="${fields['chat'] == 'yes'}">Да</option></select></label>
+<label>Внутриигровые покупки<select name="purchases" required><option value="">Выберите ответ</option><option value="no" th:selected="${fields['purchases'] == 'no'}">Нет</option><option value="yes" th:selected="${fields['purchases'] == 'yes'}">Да</option></select></label>
+</div></fieldset><button type="submit">Проверить сборку</button>
+</form>
+</main>
+<footer class="shell">Учебный прототип предварительной проверки</footer>
+</body></html>

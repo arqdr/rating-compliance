@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Результат · Рейтинг игр</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><header><div class="shell masthead"><a class="brand" th:href="@{/}">Рейтинг игр</a><nav aria-label="Основная навигация"><a th:href="@{/check}">Новая проверка</a><a th:href="@{/history}">История</a><a th:href="@{/profiles}">Правила</a></nav></div></header>
+<main class="shell">
+<p><a th:href="@{/history}">← История проверок</a></p>
+<h1 th:text="${result.input.game}"></h1>
+<p th:text="${result.platform + ' · ' + result.region + ' · сборка ' + result.input.build}"></p>
+<section class="outcome" th:attr="data-verdict=${result.verdict.name()}">
+<h2 th:text="${result.verdict.label()}"></h2>
+<p>Цель <strong th:text="${result.input.target}"></strong> · Минимум по модели <strong th:text="${result.minimum.label}"></strong></p>
+</section>
+<h2>Признаки контента</h2>
+<p th:if="${#lists.isEmpty(result.findings)}">В анкете указано отсутствие всех четырёх признаков.</p>
+<ul th:unless="${#lists.isEmpty(result.findings)}"><li th:each="f : ${result.findings}"><strong th:text="${f.descriptor.label()}"></strong><span th:text="${' · ' + f.level.label() + ' · минимум ' + f.minimum.label}"></span><em th:if="${f.exceedsTarget}"> · выше цели</em></li></ul>
+<section th:unless="${#lists.isEmpty(result.reviewReasons)}"><h2>Вопросы для ручной проверки</h2><ul><li th:each="reason : ${result.reviewReasons}" th:text="${reason}"></li></ul></section>
+<p>Версия учебных правил <strong th:text="${result.policyVersion}"></strong>. <a th:href="${result.source}">Описание официальной шкалы</a>.</p>
+<p><a th:href="@{/api/assessments/{id}(id=${result.id})}">Открыть результат в JSON</a></p>
+</main>
+<footer class="shell">Учебный прототип предварительной проверки</footer>
+</body></html>

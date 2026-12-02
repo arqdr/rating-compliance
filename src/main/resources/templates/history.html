@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История · Рейтинг игр</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><header><div class="shell masthead"><a class="brand" th:href="@{/}">Рейтинг игр</a><nav aria-label="Основная навигация"><a th:href="@{/check}">Новая проверка</a><a th:href="@{/history}">История</a><a th:href="@{/profiles}">Правила</a></nav></div></header>
+<main class="shell">
+<h1>История проверок</h1>
+<p>Последние 50 результатов, от новых к старым.</p>
+<p th:if="${#lists.isEmpty(history)}">Пока проверок нет. <a th:href="@{/check}">Проверить сборку</a></p>
+<div class="table-wrap" th:unless="${#lists.isEmpty(history)}"><table>
+<thead><tr><th>Игра и сборка</th><th>Платформа</th><th>Цель</th><th>Минимум</th><th>Решение</th></tr></thead>
+<tbody><tr th:each="row : ${history}"><td><a th:href="@{/history/{id}(id=${row.id})}" th:text="${row.game + ' · ' + row.build}"></a></td><td th:text="${row.platform}"></td><td th:text="${row.target}"></td><td th:text="${row.minimum}"></td><td th:text="${row.verdict.label()}"></td></tr></tbody>
+</table></div>
+</main>
+<footer class="shell">Учебный прототип предварительной проверки</footer>
+</body></html>

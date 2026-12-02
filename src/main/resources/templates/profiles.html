@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Правила · Рейтинг игр</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><header><div class="shell masthead"><a class="brand" th:href="@{/}">Рейтинг игр</a><nav aria-label="Основная навигация"><a th:href="@{/check}">Новая проверка</a><a th:href="@{/history}">История</a><a th:href="@{/profiles}">Правила</a></nav></div></header>
+<main class="shell">
+<h1>Профили и учебные правила</h1>
+<p>Официальные источники описывают шкалы и признаки. Пороги модели предназначены для предварительной оценки. Для получения официального рейтинга используется процедура площадки.</p>
+<section class="policy" th:each="view : ${profiles}">
+<h2 th:text="${view.profile.name + ' · ' + view.profile.region}"></h2>
+<p>Версия <span th:text="${view.profile.version}"></span>. <a th:href="${view.profile.source}">Официальное описание шкалы</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>Признак</th><th>Слабый</th><th>Выраженный</th></tr></thead>
+<tbody><tr th:each="rule : ${view.rules}"><td th:text="${rule.label}"></td><td th:text="${rule.mild}"></td><td th:text="${rule.strong}"></td></tr></tbody>
+</table></div></section>
+</main>
+<footer class="shell">Учебный прототип предварительной проверки</footer>
+</body></html>
