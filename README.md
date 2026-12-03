@@ -26,23 +26,30 @@ java -jar target/rating-compliance-1.0.0.jar
 | GET | `/api/assessments` | Последние 50 проверок |
 | GET | `/api/assessments/{id}` | Сохранённая анкета и результат, HTTP 404 для неизвестного UUID |
 
-Пример тела POST (`Content-Type: application/json`):
+После запуска сервера выполните в PowerShell. Команды создают проверку, открывают сохранённый результат по UUID и выводят ожидаемые `ABOVE_TARGET` и `16`.
 
-```json
-{
-  "game": "Орбита",
-  "build": "1.0",
-  "profile": "google-pegi",
-  "target": "12",
-  "content": {
-    "VIOLENCE": "STRONG",
-    "LANGUAGE": "NONE",
-    "FEAR": "NONE",
-    "GAMBLING": "NONE"
-  },
-  "chat": true,
-  "purchases": false
-}
+```powershell
+$base = 'http://127.0.0.1:8080'
+$body = @{
+    game = 'Орбита'
+    build = '1.0'
+    profile = 'google-pegi'
+    target = '12'
+    content = @{
+        VIOLENCE = 'STRONG'
+        LANGUAGE = 'NONE'
+        FEAR = 'NONE'
+        GAMBLING = 'NONE'
+    }
+    chat = $true
+    purchases = $false
+} | ConvertTo-Json -Depth 3
+
+$created = Invoke-RestMethod -Method Post -Uri "$base/api/assessments" `
+    -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+$saved = Invoke-RestMethod -Uri "$base/api/assessments/$($created.id)"
+$saved.verdict
+$saved.minimum.label
 ```
 
 У каждой категории контента обязателен один ответ: `NONE`, `MILD` или `STRONG`. Признаки чата и покупок обязательны. Целевая категория задаётся строкой из шкалы выбранного профиля. Неверные запросы получают HTTP 400. Каждый успешный POST создаёт отдельную запись.
@@ -54,4 +61,3 @@ Spring MVC обслуживает браузерные страницы и HTTP 
 Текущая версия профиля выбирается по максимальному номеру. Для обновления добавьте миграцию Flyway с новыми строками профиля, шкалы и правил, сохраняя прежнюю версию. Условия ручной проверки чата и покупок находятся в доменном вычислителе. Существующая карточка выводит сохранённый результат.
 
 `mvn test` выполняет интеграционные проверки API, шаблонов и SQL в отдельной H2 в памяти.
-
